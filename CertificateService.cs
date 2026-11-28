@@ -144,7 +144,7 @@ internal class CertificateService : IDisposable
     public IResult CertificateStatus => Results.Json(_certificates.Select(kvp =>
     {
         var (domain, cert) = kvp;
-        var expired = cert.NotAfter < DateTime.UtcNow;
+        var expired = cert.NotAfter.ToUniversalTime() < DateTime.UtcNow;
         return new { domain, expired, cert.NotBefore, cert.NotAfter, cert.Subject, cert.Issuer };
     }));
 
@@ -256,7 +256,7 @@ internal class CertificateService : IDisposable
                 _logger.LogWarning("Certificate {pfxFile} for {domain} does not match filename, skipping.", pfxFile, domain);
                 continue;
             }
-            if (cert.NotAfter <= DateTime.UtcNow.AddDays(30))
+            if (cert.NotAfter.ToUniversalTime() <= DateTime.UtcNow.AddDays(30))
             {
                 _logger.LogInformation("Certificate {pfxFile} for {domain} stale or expired with expiry {expiryDate}", pfxFile, domain, cert.NotAfter);
                 continue;
